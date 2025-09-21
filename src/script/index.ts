@@ -1,6 +1,11 @@
 import './index.css';
 import { logInfo } from './lib/debug';
 
+// Explicitly import new modules to ensure they are loaded.
+import './modules/theme-manager';
+import './modules/auto-reply';
+import './modules/gif-search';
+
 (async () => {
   const { hostname, pathname } = new URL(location.href);
   if (!['web.snapchat.com', 'www.snapchat.com'].includes(hostname)) {

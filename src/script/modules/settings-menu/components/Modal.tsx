@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActionIcon, Anchor, Button, FocusTrap, Input, Modal, Text } from '@mantine/core';
+import { ActionIcon, Anchor, Button, FocusTrap, Input, Modal, Text, Tabs } from '@mantine/core';
 import styles from './Modal.module.css';
 import Logo from './icons/BetterSnap';
 import { IconSearch, IconX } from '@tabler/icons-react';
@@ -15,7 +15,7 @@ const { default: settingsDefault } = migrations;
 const settings = settingsDefault.map(({ default: setting }: { default: SettingModule }) => setting);
 
 function ModalSettings({ search }: { search: string }) {
-  const fuse = React.useMemo(() => new Fuse(settings, { keys: ['name', 'description'] }), []);
+  const fuse = React.useMemo(() => new Fuse(settings, { keys: ['name', 'description', 'tags'] }), []);
 
   const filteredSettings = React.useMemo(() => {
     if (search.length > 0) {
@@ -24,16 +24,71 @@ function ModalSettings({ search }: { search: string }) {
     return settings;
   }, [search, fuse]);
 
+  const categories = ['General', 'v2 Features'];
+
+  const settingsByCategory = React.useMemo(() => {
+    const grouped = settings.reduce(
+      (acc, setting) => {
+        const category = setting.category || 'General';
+        if (!acc[category]) {
+          acc[category] = [];
+        }
+        acc[category].push(setting);
+        return acc;
+      },
+      {} as Record<string, SettingModule[]>,
+    );
+
+    for (const category of categories) {
+      if (!grouped[category]) {
+        grouped[category] = [];
+      }
+    }
+
+    return grouped;
+  }, []);
+
+  if (search.length > 0) {
+    return (
+      <div className={styles.modalSettings}>
+        {filteredSettings.length === 0 ? (
+          <Text className={styles.emptySettings}>No settings found matching &quot;{search}&quot;.</Text>
+        ) : null}
+        {filteredSettings.map((setting: SettingModule) => {
+          const SettingComponent = setting.component;
+          const settingId = Array.isArray(setting.name) ? setting.name.join('-') : setting.name;
+          return <SettingComponent key={settingId} />;
+        })}
+      </div>
+    );
+  }
+
   return (
     <div className={styles.modalSettings}>
-      {search.length > 0 && filteredSettings.length === 0 ? (
-        <Text className={styles.emptySettings}>No settings found matching &quot;{search}&quot;.</Text>
-      ) : null}
-      {filteredSettings.map((setting: SettingModule) => {
-        const SettingComponent = setting.component;
-        const settingId = Array.isArray(setting.name) ? setting.name.join('-') : setting.name;
-        return <SettingComponent key={settingId} />;
-      })}
+      <Tabs defaultValue="General">
+        <Tabs.List>
+          {categories.map((category) => (
+            <Tabs.Tab value={category} key={category}>
+              {category}
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
+
+        {categories.map((category) => (
+          <Tabs.Panel value={category} key={category} pt="xs">
+            {settingsByCategory[category].map((setting: SettingModule) => {
+              const SettingComponent = setting.component;
+              const settingId = Array.isArray(setting.name) ? setting.name.join('-') : setting.name;
+              return <SettingComponent key={settingId} />;
+            })}
+            {settingsByCategory[category].length === 0 ? (
+              <Text size="sm" className={styles.emptySettings}>
+                There are no settings in this category yet.
+              </Text>
+            ) : null}
+          </Tabs.Panel>
+        ))}
+      </Tabs>
       {search.length === 0 ? (
         <Anchor
           className={styles.resetButton}

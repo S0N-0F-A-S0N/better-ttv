@@ -26,4 +26,5 @@ export default {
   name: NAME,
   description: DESCRIPTION,
   component: PeekingNotification,
+  category: 'General',
 };

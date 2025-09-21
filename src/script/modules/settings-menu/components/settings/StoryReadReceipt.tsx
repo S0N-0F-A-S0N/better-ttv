@@ -1,17 +1,29 @@
 import React from 'react';
-import useSettingState from '../../../../hooks/useSettingState';
 import { Switch } from '@mantine/core';
+import useEffectiveSettingState from '../../../../hooks/useEffectiveSettingState';
+import useSettingState from '../../../../hooks/useSettingState';
 
-const NAME = 'Story View-Receipts';
-const DESCRIPTION = 'Let others know you have viewed their story.';
+const NAME = 'Prevent Story View Receipts';
+const DESCRIPTION = "Don't let others know you have viewed their story.";
 
 function StoryReadReceipts() {
-  const [enabled, setEnabled] = useSettingState('PREVENT_STORY_READ_RECEIPTS');
-  return <Switch label={NAME} description={DESCRIPTION} checked={!enabled} onChange={() => setEnabled(!enabled)} />;
+  const [realValue, setEnabled] = useSettingState('PREVENT_STORY_READ_RECEIPTS');
+  const [effectiveValue] = useEffectiveSettingState('PREVENT_STORY_READ_RECEIPTS');
+  const [stealthModeEnabled] = useSettingState('STEALTH_MODE');
+  return (
+    <Switch
+      label={NAME}
+      description={DESCRIPTION}
+      checked={effectiveValue}
+      onChange={() => setEnabled(!realValue)}
+      disabled={stealthModeEnabled}
+    />
+  );
 }
 
 export default {
   name: NAME,
   description: DESCRIPTION,
   component: StoryReadReceipts,
+  category: 'General',
 };
