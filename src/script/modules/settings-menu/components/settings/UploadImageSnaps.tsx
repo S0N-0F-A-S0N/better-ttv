@@ -14,4 +14,5 @@ export default {
   name: NAME,
   description: DESCRIPTION,
   component: UploadImageSnaps,
+  category: 'General',
 };

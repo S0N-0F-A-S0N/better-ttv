@@ -46,7 +46,7 @@ class PeekingIndicator extends Module {
 
     peekingDiv.appendChild(peekingItem);
     container.prepend(peekingDiv);
-    
+
     if (window.getComputedStyle(container).display !== 'flex') {
       (container as HTMLElement).style.display = 'flex';
       (container as HTMLElement).style.flexDirection = 'row';
@@ -174,10 +174,11 @@ class PeekingIndicator extends Module {
 
           const info = entry[1];
           if (!info) return;
-          
+
           const peekingParticipants = info.peekingParticipants;
-          const hasPeeking = peekingParticipants && Array.isArray(peekingParticipants) && peekingParticipants.length > 0;
-          
+          const hasPeeking =
+            peekingParticipants && Array.isArray(peekingParticipants) && peekingParticipants.length > 0;
+
           if (hasPeeking) {
             peekingConversations.set(conversationId, info);
           }
@@ -277,11 +278,8 @@ class PeekingIndicator extends Module {
     }
 
     if (enabled && unsubscribe == null) {
-      unsubscribe = store.subscribe(
-        (storeState: any) => storeState.presence,
-        this.updatePeekingState.bind(this)
-      );
-      
+      unsubscribe = store.subscribe((storeState: any) => storeState.presence, this.updatePeekingState.bind(this));
+
       if (refreshInterval === null) {
         refreshInterval = window.setInterval(() => {
           if (settings.getSetting('HALF_SWIPE_NOTIFICATION')) {
